@@ -353,6 +353,12 @@ const repoProject = new yarn.Monorepo({
   },
 });
 
+// mock-fs 5.5 relies on Node internals removed in Node 26. Keep only the
+// PR build on the maintained Node 24 line until the runner tests migrate.
+repoProject.tryFindObjectFile('.github/workflows/build.yml')?.patch(
+  pj.JsonPatch.replace('/jobs/build/steps/2/with/node-version', '24.x'),
+);
+
 repoProject.tryFindObjectFile(`${repoProject.name}.code-workspace`)?.patch(
   pj.JsonPatch.add('/settings/jest.jestCommandLine', 'yarn jest'),
   pj.JsonPatch.add('/settings/js~1ts.tsdk.path', '<root>/node_modules/typescript/lib'),
